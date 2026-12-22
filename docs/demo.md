@@ -83,4 +83,4 @@ exit=0
 
 ## Scope of this demo
 
-The commands, files, and outputs above were executed locally in this environment. Automatic triggering of skills, agents, slash commands, and the hook inside a live Claude Code session requires a signed-in Claude Code session and is listed in [verification.md](verification.md) under "Not verified in this environment — re-run checklist".
+The commands, files, and outputs above were executed locally in this environment. A local mock Anthropic Messages API was also used to run the Claude Code CLI: component loading, command expansion, direct skill invocation, Agent delegation, and hook deny/allow were exercised. That test used a mock model, not Claude. The remaining real-model behavior is listed in [verification.md](verification.md) under "Real-session re-run checklist".

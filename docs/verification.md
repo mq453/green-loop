@@ -1,6 +1,6 @@
 # Verification record — greenloop v0.1
 
-Date: 2026-12-23. Environment: Windows, Node v24.22.1, npm 11.19.1, git 2.56.0.windows.4, Claude Code CLI 2.1.355. `claude auth status` reported `loggedIn: false`, so no live Claude Code session could be started. Python 3.8.10 is installed but is not used by the product scripts.
+Date: 2026-12-23. Environment: Windows, Node v24.22.1, npm 11.19.1, git 2.56.0.windows.4, Claude Code CLI 2.1.355. `claude auth status` reported `loggedIn: false`, so no signed-in Claude Code session could be started. A local mock Anthropic Messages API was used for CLI integration tests; it is not a Claude model. Python 3.8.10 is installed but is not used by the product scripts.
 
 ## 1. Format references checked
 
@@ -57,7 +57,7 @@ Checklist:
 - [E] total | error | taxRate=-0.1 -> RangeError
 ```
 
-- Conclusion: the procedure produces a concrete checklist; the definition was accepted by the Claude Code validator. Automatic triggering by `description` is on the re-run checklist.
+- Conclusion: the procedure produces a concrete checklist; the definition was accepted by the Claude Code validator. Automatic triggering by `description` still needs a real-model session.
 
 ### `write-tests` (skill) and `detect-test-cmd.mjs` (script)
 
@@ -83,7 +83,7 @@ exit=0
 ```
 
 - Marker format written by the workflow: `PASS 2026-12-23T02:10:00+08:00 npm test`.
-- Conclusion: real green run, exit code 0; no production code was changed. The skill now refuses to fix production code without explicit approval and stops after two failed fix attempts. Automatic skill triggering is on the re-run checklist.
+- Conclusion: real green run, exit code 0; no production code was changed. The skill now refuses to fix production code without explicit approval and stops after two failed fix attempts. Automatic skill triggering still needs a real-model session.
 
 ### `review-tests` (skill)
 
@@ -99,35 +99,35 @@ Blocking issues: none
 Production code changes in diff: none
 ```
 
-- Conclusion: the checklist runs against the fixture. Definition accepted by the Claude Code validator. Automatic triggering and real diff review are on the re-run checklist.
+- Conclusion: the checklist runs against the fixture. Definition accepted by the Claude Code validator. Automatic triggering and real diff review still need a real-model session.
 
 ### `test-writer` (agent)
 
 - Task: validate the definition and execute its procedure manually on `price.js`.
 - Command: `claude plugin validate` on a temporary harness containing the agents; the same `npm test` run above.
 - Key output: validator listed `test-writer` among agents; no component errors.
-- Conclusion: definition parses; procedure is the same loop as `write-tests`. Agent delegation inside Claude Code is on the re-run checklist.
+- Conclusion: definition parses; procedure is the same loop as `write-tests`. Agent tool delegation to `test-writer` was verified with a mock-model CLI test; real-model delegation remains on the checklist.
 
 ### `test-reviewer` (agent)
 
 - Task: validate the definition and run its checklist manually on the tests above.
 - Command: validator harness plus `npm test` (exit 0).
 - Key output: validator listed `test-reviewer` among agents; no component errors.
-- Conclusion: definition parses; read-only review checklist is concrete. Agent delegation is on the re-run checklist.
+- Conclusion: definition parses; read-only review checklist is concrete. Agent tool delegation to `test-reviewer` was not directly tested; real-model delegation remains.
 
 ### `/plan` (command)
 
 - Task: validate the command definition and run its sequence manually.
 - Command: validator harness; manual checklist step.
 - Key output: validator listed `plan` under commands; the command stops after the checklist and does not write test code (by instruction).
-- Conclusion: definition parses; slash-command invocation is on the re-run checklist.
+- Conclusion: definition parses; command expansion was verified with a mock-model CLI test; an end-to-end run remains.
 
 ### `/ship` (command)
 
 - Task: validate the command definition and run its sequence manually on `price.js` (map -> write -> review -> marker).
 - Command: validator harness; `npm test`; wrote the marker.
 - Key output: validator listed `ship` under commands; the marker line was accepted by the hook.
-- Conclusion: definition parses; the end-to-end slash-command run is on the re-run checklist.
+- Conclusion: definition parses; command expansion was verified with a mock-model CLI test; the end-to-end run remains.
 
 ### `require-green.mjs` (hook) and `settings.hooks.json`
 
@@ -187,12 +187,12 @@ exit=2
 exit=2
 ```
 
-- Conclusion: the allow/deny branches work, including compound commands, shell wrappers, quote-aware separator handling, and invalid markers. The hook config is accepted by the Claude Code validator. Whether Claude Code fires the hook in a live session is on the re-run checklist.
+- Conclusion: the allow/deny branches work, including compound commands, shell wrappers, quote-aware separator handling, and invalid markers. The hook config is accepted by the Claude Code validator. Claude Code fired the hook on a scripted Bash tool call in the mock-model CLI test (deny and allow); real-model commit calls remain on the checklist.
 
 ### `CLAUDE.md` (template)
 
 - Command: `node`/`Get-Content` structural check; the file is 18 lines with 5 workflow rules, under the 200-line memory guideline.
-- Conclusion: concrete rules with a fill-in test command. Rules loaded at session start are on the re-run checklist.
+- Conclusion: concrete rules with a fill-in test command. The rules were included in the mock CLI request; a real session start uses the same file.
 
 ## 4. Claude Code CLI component validation
 
@@ -242,26 +242,39 @@ exit=0
 
 - Conclusion: a clean directory can be set up by following the README. The target project used a 0-test script; that is expected before tests are written.
 
-## 6. Not verified in this environment — re-run checklist
+## 6. Claude Code CLI integration with a mock API
 
-These items need a signed-in Claude Code session. Run them in a project with the suite installed and a real test command, then record the observed output and change each item to "rerun passed" or delete the component with a reason.
+The CLI was run against a local mock of the Anthropic Messages API (fake key, no real model). The mock is not a Claude model; it lets Claude Code exercise its own loading, command expansion, skill invocation, Agent tool, and hooks.
 
-1. `map-behaviors` auto-triggers on "plan tests for <file>".
-2. `/plan <file>` loads and stops at the checklist.
-3. `/ship <file>` runs map -> write -> review and writes the marker.
-4. `test-writer` delegation via the Agent tool.
-5. `test-reviewer` delegation via the Agent tool.
-6. The hook fires on a real `git commit` via Bash and denies it before a valid marker exists.
-7. On Windows, the hook fires for a `/ship`-style session using the PowerShell tool (if that tool is enabled).
-8. The hook allows the commit after `/ship` writes `.greenloop/green`.
+- A request from a project installed from the free repo included the 3 skill descriptions, 2 agent types, 2 command names, the `CLAUDE.md` rules, and tools including `Skill`, `Agent`, and `Bash`.
+- `/plan src/price.js` and `/ship src/price.js` expanded their command bodies with the argument substituted.
+- `/map-behaviors src/price.js` loaded the skill body.
+- A scripted `Agent` tool call started the `test-writer` subagent; its report came back to the main session.
+- A scripted `Bash` tool call for `git commit -m "mock commit"` was denied when no marker existed, and allowed (commit created) after a valid marker.
+- The `CLAUDE.md` rules were included in the request.
 
-## 7. Deleted components
+This verifies Claude Code CLI integration for loading, command expansion, direct skill invocation, Agent tool delegation, and hook firing. It does not verify a real Claude model's choices.
+
+## 7. Real-session re-run checklist
+
+These need a signed-in Claude Code session with a real model. Run them in a project with the suite installed and a real test command, then record the observed output.
+
+1. `map-behaviors` auto-triggers by description on "plan tests for <file>".
+2. `write-tests` auto-triggers by description on "add tests for <file>".
+3. `review-tests` auto-triggers by description before a commit.
+4. The real model delegates test writing to `test-writer` and test review to `test-reviewer` via the Agent tool.
+5. `/plan <file>` and `/ship <file>` run end-to-end; `/ship` writes the marker after a real exit code 0.
+6. The real model does not change production code to make a test pass outside the approved workflow.
+7. On Windows, the hook fires for the PowerShell tool on a setup where that tool is enabled.
+8. A real Claude Code session shows the components in `/skills` or `/doctor`.
+
+## 8. Deleted components
 
 None. Every component passed its script/config check or was accepted by the Claude Code validator. The runtime-only items above are not deleted; they are explicitly marked unverified.
 
-## 8. Known limitations
+## 9. Known limitations
 
 - The hook checks for a valid `PASS` record, not that the record is fresh. If code changes after the marker is written, the marker is stale until the workflow reruns. Keep `.greenloop/` in `.gitignore`; a committed marker would be inherited by clones.
 - The hook scans shell text heuristically. It is a guard, not a sandbox or security boundary.
 - The test-command detector only understands `package.json`. Non-Node projects must set the test command in `CLAUDE.md` themselves.
-- Live Claude Code behavior remains unverified because the CLI in this environment was not logged in.
+- Real model behavior inside Claude Code was not verified in the authoring environment; CLI integration with a mock model was.

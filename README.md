@@ -45,7 +45,7 @@ Typical use: `/plan src/price.js`, check the checklist, then `/ship src/price.js
 
 ## Verification
 
-Every component was run against a small real Node fixture; the exact commands and outputs are in [docs/verification.md](docs/verification.md). The Claude Code 2.1.355 CLI validator accepted the 3 skills, 2 agents, and 2 commands. The hook script was tested on allow and deny payloads, including compound commands. Automatic skill triggering, subagent delegation, slash-command invocation, and real hook firing inside a Claude Code session were not run because the CLI on this machine was not signed in; they are listed as a re-run checklist in the verification record.
+Every component was run against a small real Node fixture; the exact commands and outputs are in [docs/verification.md](docs/verification.md). The Claude Code 2.1.355 validator accepted the 3 skills, 2 agents, and 2 commands. The hook was tested on 25 payloads. A local mock Anthropic Messages API was used to run the Claude Code CLI: the components loaded, `/plan` and `/ship` expanded, `/map-behaviors` loaded, a `test-writer` delegation worked, and the hook denied and allowed scripted Bash commits. The mock is not Claude; the remaining real-model behaviors are listed in the verification record.
 
 ## Limits
 
