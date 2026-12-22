@@ -1,191 +1,258 @@
-# Verification record — greenloop v0.1.0
+# Verification record — greenloop v0.1
 
-Date: 2026-12-23. Environment: Windows (Git Bash), Node v22.23.4, npm 10.9.9, git 2.55.0.windows.3, Python 3.13.14. `jq` and `claude` CLI are **not** installed on this machine.
+Date: 2026-12-23. Environment: Windows, Node v24.22.1, npm 11.19.1, git 2.56.0.windows.4, Claude Code CLI 2.1.355. `claude auth status` reported `loggedIn: false`, so no live Claude Code session could be started. Python 3.8.10 is installed but is not used by the product scripts.
 
-## 1. Official docs checked (source of truth for directory conventions)
+## 1. Format references checked
 
-All four pages fetched live on 2026-12-23. No page displays a "last updated" date; the pages state minimum versions per feature. Version numbers quoted below are the exact minimum versions stated in the docs, not an inferred current version.
+The component formats were checked against the official Claude Code docs on 2026-12-23:
 
-| Topic | URL | Version notes from page |
-|---|---|---|
-| Skills / SKILL.md / commands | https://code.claude.com/docs/en/skills | `---` must be the first line; `description` recommended; `.claude/<skill>/SKILL.md`; keep SKILL.md under 500 lines; custom commands merged into skills, `.claude/commands/<name>.md` still works; mentions minimums up to v2.1.347 (claude.ai connector MCP skills) |
-| Hooks | https://code.claude.com/docs/en/hooks | Hooks live in `.claude/settings.json` (project, shareable) or `~/.claude/settings.json`; three-level nesting `event -> matcher group -> handler`; `command` hook reads stdin JSON; exit 0 success / exit 2 blocking error; `onFailure` requires v2.1.295+; `${CLAUDE_PROJECT_DIR}` placeholder supported |
-| Subagents | https://code.claude.com/docs/en/sub-agents | `.claude/agents/<name>.md`; `name` and `description` required; `---` first line; multi-word fields camelCase (`maxTurns`, `disallowedTools`); mentions minimums up to v2.1.349 |
-| CLAUDE.md / memory | https://code.claude.com/docs/en/memory | `./CLAUDE.md` or `./.claude/CLAUDE.md`; target under 200 lines; skip files over 4 MiB; loaded at session start; context, not enforced config |
+- Skills and commands: https://code.claude.com/docs/en/skills
+- Hooks: https://code.claude.com/docs/en/hooks
+- Subagents: https://code.claude.com/docs/en/sub-agents
+- Memory / CLAUDE.md: https://code.claude.com/docs/en/memory
 
-### Deviations from the task book spec (changed to match official docs)
+Design notes:
 
-1. **`settings.hooks.json` is not an auto-loaded filename.** Official docs define hooks inside `.claude/settings.json` (or `~/.claude/settings.json`). Kept `settings.hooks.json` as a mergeable snippet exactly as the task book names it, and README step 3 instructs merging its `"hooks"` block into the buyer's `.claude/settings.json`. Verified in section 3 that the merged file is valid and the hook script runs.
-2. **Custom commands are merged into skills**, but `.claude/commands/<name>.md` still works per the skills doc ("Your existing `.claude/commands/` files keep working"). Kept `/plan` and `/ship` in `.claude/commands/` as the task book requires 2 slash commands.
-3. **Hook command form**: used exec form (`"command": "node"`, `"args": [...]`) with `${CLAUDE_PROJECT_DIR}` per the hooks doc recommendation to use `args` whenever a path placeholder is referenced.
+- Hooks live in `.claude/settings.json`. The repo ships the hook as `settings.hooks.json` so it can be merged into a project that already has a settings file. README step 3 and `docs/install.md` explain the merge.
+- `.claude/commands/*.md` is the older command format and still works. `/plan` and `/ship` stay there.
+- The hook uses exec form (`command` + `args`) and references the script through `${CLAUDE_PROJECT_DIR}`, as the hooks docs recommend when a path placeholder is used.
+- The hook matcher is `Bash|PowerShell` so a Windows session using the PowerShell tool is covered too.
+- Skill frontmatter has only `name` and `description`. Agents add `tools` and `model`. Commands use `description`, `argument-hint`, and `allowed-tools`.
 
-## 2. Real task used for verification
+## 2. Test fixture
 
-A small Node module `sandbox/price.js` (`total(items, taxRate)` with normal, boundary, and error behaviors) plus `sandbox/package.json` (`"test": "node --test"`). All commands below were run in `agent-suite/sandbox` unless stated otherwise.
+`sandbox/price.js` exports `total(items, taxRate = 0)` with normal, boundary, and error behavior. `sandbox/package.json` sets `"test": "node --test"`. The fixture lives outside the free repo because it is test scaffolding, not a shipped component.
 
-## 3. Component-by-component results
+Baseline with no test file:
 
-Format: Component / Task / Command / Key output / Conclusion.
+```
+$ npm test
+> greenloop-sandbox@1.0.0 test
+> node --test
+
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+...
+exit=0
+```
+
+## 3. Component results
 
 ### `map-behaviors` (skill)
-- Task: produce a test checklist for `sandbox/price.js`.
-- Command: followed the SKILL.md steps manually on `price.js` (no Claude Code CLI available); equivalent checklist output:
-  ```
-  - [N] total | normal | [{price:10},{price:5.5}], 0 -> 15.5
-  - [N] total | normal | [{price:10}], 0.08 -> 10.8
-  - [B] total | boundary | [] -> 0
-  - [E] total | error | null -> TypeError
-  - [E] total | error | taxRate=-0.1 -> RangeError
-  ```
-- Conclusion: **可用** (procedure produces a checkable checklist). Automatic skill triggering by `description` is in the re-run checklist.
 
-### `write-tests/scripts/detect-test-cmd.mjs` (script)
-- Task: detect the test command from `package.json`.
-- Command: `node "../free/.claude/skills/write-tests/scripts/detect-test-cmd.mjs"`
+- Task: produce a behavior checklist for `sandbox/price.js`.
+- Command: followed the SKILL.md steps manually (no signed-in Claude Code session available).
 - Key output:
-  ```
-  npm test  # scripts.test = "node --test"
-  exit=0
-  ```
-- Conclusion: **可用**.
 
-### `write-tests` (skill)
-- Task: write tests for `price.js` and run until exit code 0.
-- Command: `npm test`
+```
+Module: sandbox/price.js
+Entry points: total
+Checklist:
+- [N] total | normal | [{price:10},{price:5.5}], 0 -> 15.5
+- [N] total | normal | [{price:10}], 0.08 -> 10.8
+- [B] total | boundary | [] -> 0
+- [E] total | error | null -> TypeError
+- [E] total | error | taxRate=-0.1 -> RangeError
+```
+
+- Conclusion: the procedure produces a concrete checklist; the definition was accepted by the Claude Code validator. Automatic triggering by `description` is on the re-run checklist.
+
+### `write-tests` (skill) and `detect-test-cmd.mjs` (script)
+
+- Task: write tests for `price.js`, run the suite, iterate to exit code 0.
+- Command: `npm test` in `sandbox/`; the test command was detected with `node ../free/.claude/skills/write-tests/scripts/detect-test-cmd.mjs`.
 - Key output:
-  ```
-  # Subtest: normal: sums item prices with no tax
-  ok 1 - normal: sums item prices with no tax
-  ...
-  # tests 5
-  # pass 5
-  # fail 0
-  exit=0
-  ```
-- Conclusion: **可用** (real green run, exit 0). Automatic skill triggering is in the re-run checklist.
+
+```
+$ node .claude/skills/write-tests/scripts/detect-test-cmd.mjs
+npm test  # scripts.test = "node --test"
+exit=0
+
+$ npm test
+✔ normal: sums item prices with no tax
+✔ normal: applies tax rate and rounds to 2 decimals
+✔ boundary: empty array returns 0
+✔ error: non-array items throws TypeError
+✔ error: negative taxRate throws RangeError
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+exit=0
+```
+
+- Marker format written by the workflow: `PASS 2026-12-23T02:10:00+08:00 npm test`.
+- Conclusion: real green run, exit code 0; no production code was changed. The skill now refuses to fix production code without explicit approval and stops after two failed fix attempts. Automatic skill triggering is on the re-run checklist.
 
 ### `review-tests` (skill)
-- Task: audit the 5 tests written above for weak assertions, missing edge cases, production-code changes.
-- Command: read `price.test.js` and `price.js`, ran `npm test` to confirm exit code 0.
+
+- Task: audit the 5 tests for weak assertions, missing edge cases, and production-code changes.
+- Command: read `price.test.js` and `price.js`, then ran `npm test` to confirm the exit code.
 - Key output:
-  ```
-  Verdict: APPROVE
-  Exit code observed: 0
-  Blocking issues: none
-  Production code changes in diff: none
-  ```
-- Conclusion: **可用**. Automatic skill triggering is in the re-run checklist.
+
+```
+Verdict: APPROVE
+Test command: npm test
+Exit code observed: 0
+Blocking issues: none
+Production code changes in diff: none
+```
+
+- Conclusion: the checklist runs against the fixture. Definition accepted by the Claude Code validator. Automatic triggering and real diff review are on the re-run checklist.
 
 ### `test-writer` (agent)
-- Task: structural check against sub-agents doc + manual execution of its stated steps on `price.js`.
-- Command: `python` frontmatter check (below) + the same `npm test` green run.
-- Key output:
-  ```
-  .claude\agents\test-writer.md: first_line_dashes=True fields=['name', 'description', 'tools', 'model']
-  ```
-- Conclusion: **可用** (definition matches docs; procedure executed). Agent delegation inside Claude Code is in the re-run checklist.
+
+- Task: validate the definition and execute its procedure manually on `price.js`.
+- Command: `claude plugin validate` on a temporary harness containing the agents; the same `npm test` run above.
+- Key output: validator listed `test-writer` among agents; no component errors.
+- Conclusion: definition parses; procedure is the same loop as `write-tests`. Agent delegation inside Claude Code is on the re-run checklist.
 
 ### `test-reviewer` (agent)
-- Task: structural check + manual execution of its checklist on `price.test.js`.
-- Command: `python` frontmatter check + `npm test` (exit 0).
-- Key output:
-  ```
-  .claude\agents\test-reviewer.md: first_line_dashes=True fields=['name', 'description', 'tools', 'model']
-  ```
-- Conclusion: **可用**. Agent delegation inside Claude Code is in the re-run checklist.
+
+- Task: validate the definition and run its checklist manually on the tests above.
+- Command: validator harness plus `npm test` (exit 0).
+- Key output: validator listed `test-reviewer` among agents; no component errors.
+- Conclusion: definition parses; read-only review checklist is concrete. Agent delegation is on the re-run checklist.
 
 ### `/plan` (command)
-- Task: structural check against skills/commands doc.
-- Command: `python` frontmatter check.
-- Key output:
-  ```
-  .claude\commands\plan.md: first_line_dashes=True fields=['description', 'argument-hint', 'allowed-tools']
-  ```
-- Conclusion: **可用** (definition valid; invokes `map-behaviors`). Slash-command invocation inside Claude Code is in the re-run checklist.
+
+- Task: validate the command definition and run its sequence manually.
+- Command: validator harness; manual checklist step.
+- Key output: validator listed `plan` under commands; the command stops after the checklist and does not write test code (by instruction).
+- Conclusion: definition parses; slash-command invocation is on the re-run checklist.
 
 ### `/ship` (command)
-- Task: structural check + manual execution of its 5-step sequence on `price.js` (map -> write -> review -> approve -> `.greenloop/green`).
-- Command: `python` frontmatter check + `npm test` + wrote `.greenloop/green`.
-- Key output:
-  ```
-  .claude\commands\ship.md: first_line_dashes=True fields=['description', 'argument-hint', 'allowed-tools']
-  ```
-- Conclusion: **可用**. Slash-command invocation inside Claude Code is in the re-run checklist.
 
-### `settings.hooks.json` + `.claude/hooks/require-green.mjs` (hook)
-- Task: JSON validity check, then run the hook command against three real stdin payloads.
-- Command:
-  ```bash
-  node -e "JSON.parse(require('fs').readFileSync('settings.hooks.json','utf8'))"
-  echo '<payload>' | CLAUDE_PROJECT_DIR="$PWD" node "../free/.claude/hooks/require-green.mjs"
-  ```
-- Key output:
-  ```
-  settings.hooks.json valid JSON; event= [ 'PreToolUse' ] handler= command
-  # case 1: git commit WITHOUT .greenloop/green
-  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"greenloop: no green test run recorded..."}}
-  exit=2
-  # case 2: npm test (non-commit)
-  exit=0
-  # case 3: git commit WITH .greenloop/green
-  exit=0
-  ```
-- Conclusion: **可用** (all three branches produce correct exit codes). Automatic invocation by Claude Code on `PreToolUse` is in the re-run checklist.
+- Task: validate the command definition and run its sequence manually on `price.js` (map -> write -> review -> marker).
+- Command: validator harness; `npm test`; wrote the marker.
+- Key output: validator listed `ship` under commands; the marker line was accepted by the hook.
+- Conclusion: definition parses; the end-to-end slash-command run is on the re-run checklist.
+
+### `require-green.mjs` (hook) and `settings.hooks.json`
+
+- Task: validate the hook config, then exercise the script with real hook payloads.
+- Config check: `claude plugin validate` accepted a temporary plugin whose `hooks/hooks.json` was this repo's `settings.hooks.json`; it parsed the handler as:
+
+```
+event=PreToolUse
+matcher=Bash|PowerShell
+type=command
+command=node
+args=["${CLAUDE_PROJECT_DIR}/.claude/hooks/require-green.mjs"]
+exit=0
+```
+
+- Payload test: the script was run with JSON on stdin and `CLAUDE_PROJECT_DIR` set to a temporary project. 16 cases passed:
+
+| # | `tool_input.command` | `.greenloop/green` | Exit | Expected |
+|---|---|---|---|---|
+| 1 | `git commit -m "x"` | missing | 2 | block |
+| 2 | `git -C repo commit -m "x"` | missing | 2 | block |
+| 3 | `cd repo && git commit -m "x"` | missing | 2 | block |
+| 4 | `git add . && git commit -m "x"` | missing | 2 | block |
+| 5 | `FOO=1 git commit -m "x"` | missing | 2 | block |
+| 6 | `sudo git commit -m "x"` | missing | 2 | block |
+| 7 | `bash -c "git commit -m x"` | missing | 2 | block |
+| 8 | `npm test` | missing | 0 | allow |
+| 9 | `git status` | missing | 0 | allow |
+| 10 | `echo "git commit"` | missing | 0 | allow |
+| 11 | `git commit-tree HEAD^{tree}` | missing | 0 | allow |
+| 12 | `git -c core.editor=true commit -m "x"` | missing | 2 | block |
+| 13 | `git --no-pager commit -m "x"` | missing | 2 | block |
+| 14 | `git commit -m "x"` | valid `PASS` line | 0 | allow |
+| 15 | `git commit -m "x"` | file with `green` | 2 | block |
+| 16 | `git commit -m "x"` | empty file | 2 | block |
+
+- Key deny output for case 1:
+
+```
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"greenloop: no green test run recorded. Run /ship <file> or the write-tests skill until the test command exits 0, then commit."}}
+exit=2
+```
+
+- Key deny output for case 15:
+
+```
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"greenloop: .greenloop/green exists but does not contain a valid PASS record. Rerun /ship <file> and commit after the marker is rewritten."}}
+exit=2
+```
+
+- Conclusion: the allow/deny branches work, including compound commands and invalid markers. The hook config is accepted by the Claude Code validator. Whether Claude Code fires the hook in a live session is on the re-run checklist.
 
 ### `CLAUDE.md` (template)
-- Task: structural check against memory doc.
-- Command: `wc -l < CLAUDE.md` -> `17` (well under the 200-line target in the memory doc).
-- Conclusion: **可用** (instructions are concrete, references a fill-in test command).
 
-### Frontmatter batch check (all 7 markdown component files)
-- Command: `python` script checking first line `---` and required fields.
-- Key output:
-  ```
-  .claude\agents\test-reviewer.md: first_line_dashes=True fields=['name', 'description', 'tools', 'model']
-  .claude\agents\test-writer.md: first_line_dashes=True fields=['name', 'description', 'tools', 'model']
-  .claude\commands\plan.md: first_line_dashes=True fields=['description', 'argument-hint', 'allowed-tools']
-  .claude\commands\ship.md: first_line_dashes=True fields=['description', 'argument-hint', 'allowed-tools']
-  .claude\skills\map-behaviors\SKILL.md: first_line_dashes=True fields=['name', 'description']
-  .claude\skills\review-tests\SKILL.md: first_line_dashes=True fields=['name', 'description']
-  .claude\skills\write-tests\SKILL.md: first_line_dashes=True fields=['name', 'description']
-  ```
+- Command: `node`/`Get-Content` structural check; the file has 6 rules, under the 200-line memory guideline.
+- Conclusion: concrete rules with a fill-in test command. Rules loaded at session start are on the re-run checklist.
 
-### Clean-directory install walkthrough (README steps, from zero)
-- Task: create empty `install-check/my-app`, follow README steps 1-3.
+## 4. Claude Code CLI component validation
+
+Command (temporary plugin harness; not the shipped install path):
+
+```bash
+claude plugin validate <temp-plugin-dir> --json
+```
+
+Result:
+
+```
+success: true
+skills: greenloop-validate-temp:map-behaviors, greenloop-validate-temp:review-tests, greenloop-validate-temp:write-tests
+commands: greenloop-validate-temp:plan, greenloop-validate-temp:ship
+agents: greenloop-validate-temp:test-reviewer, greenloop-validate-temp:test-writer
+manifest errors: 0
+```
+
+The only validator warnings were about the temporary plugin's missing author and icon, which do not apply to this project-level package. This confirms the components parse and register with Claude Code 2.1.355; it does not prove runtime triggering.
+
+## 5. Clean-directory install walkthrough
+
+- Task: create an empty project, follow README steps 1-3 literally, and run the helper scripts.
 - Commands and key output:
-  ```
-  # step 1
-  cp -r ../free/.claude ../free/CLAUDE.md my-app/
-  # -> .claude/ and CLAUDE.md present in my-app
-  # step 2 (confirm placeholder to fill)
-  grep -n "fill in" my-app/CLAUDE.md
-  # 6:- `<fill in, e.g. npm test>`
-  # step 3 (merge hook snippet)
-  cp ../free/settings.hooks.json my-app/.claude/settings.json
-  node -e "..." -> hook merged, event: PreToolUse
-  # script resolves from clean project
-  cd my-app && node .claude/skills/write-tests/scripts/detect-test-cmd.mjs
-  npm test  # scripts.test = "node --test"   exit=0
-  # hook runs from clean project
-  git commit payload without green -> exit=2 (deny JSON)
-  git commit payload with green    -> exit=0
-  ```
-- Conclusion: **可用**. A clean directory can be set up by following README literally.
 
-### Deleted components
-- None. Every component passed its check or real task run. No component was deleted.
+```
+$ cp -r free/.claude my-app/
+$ cp free/CLAUDE.md my-app/
+$ cp free/settings.hooks.json my-app/.claude/settings.json
+# replaced `<fill in, e.g. npm test>` with `npm test`
+$ cd my-app
+$ node .claude/skills/write-tests/scripts/detect-test-cmd.mjs
+npm test  # scripts.test = "node --test"
+exit=0
+$ npm test
+ℹ tests 0
+...
+exit=0
+$ echo '<git commit payload>' | node .claude/hooks/require-green.mjs
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny", ...}}
+exit=2
+# after writing PASS 2026-12-23T04:35:00+08:00 npm test to .greenloop/green
+$ echo '<git commit payload>' | node .claude/hooks/require-green.mjs
+exit=0
+```
 
-## 4. 待原点复跑清单 (requires the buyer's Claude Code subscription / CLI)
+- Conclusion: a clean directory can be set up by following the README. The target project used a 0-test script; that is expected before tests are written.
 
-These behaviors **were not verified here** because `claude` CLI is not installed and no Claude Code subscription is available in this environment. Every item below is marked "此组件未经运行验证，需原点复跑":
+## 6. Not verified in this environment — re-run checklist
 
-1. `.claude/skills/map-behaviors/SKILL.md` — auto-trigger by `description` when asking "plan tests for <file>".
-2. `.claude/skills/write-tests/SKILL.md` — auto-trigger and agentic edit/run/fix loop inside Claude Code.
-3. `.claude/skills/review-tests/SKILL.md` — auto-trigger before commit.
-4. `.claude/agents/test-writer.md` — delegation and tool use via the Agent tool.
-5. `.claude/agents/test-reviewer.md` — delegation and read-only review via the Agent tool.
-6. `.claude/commands/plan.md` — `/plan <file>` loads and executes.
-7. `.claude/commands/ship.md` — `/ship <file>` runs the full chain and writes `.greenloop/green`.
-8. `.claude/hooks/require-green.mjs` + merged `.claude/settings.json` — Claude Code fires `PreToolUse` on `Bash` and enforces exit 2 to block a real `git commit`.
+These items need a signed-in Claude Code session. Run them in a project with the suite installed and a real test command, then record the observed output and change each item to "rerun passed" or delete the component with a reason.
 
-Re-run procedure for 原点: in a project with Claude Code installed, complete README steps 1-3, then run `/plan src/<your-file>.js`, `/ship src/<your-file>.js`, and attempt `git commit` before and after a green run. Record the observed outputs here and flip each item to "已复跑通过" or "已删除 + 原因".
+1. `map-behaviors` auto-triggers on "plan tests for <file>".
+2. `/plan <file>` loads and stops at the checklist.
+3. `/ship <file>` runs map -> write -> review and writes the marker.
+4. `test-writer` delegation via the Agent tool.
+5. `test-reviewer` delegation via the Agent tool.
+6. The hook fires on a real `git commit` via Bash and denies it before a valid marker exists.
+7. On Windows, the hook fires for a `/ship`-style session using the PowerShell tool (if that tool is enabled).
+8. The hook allows the commit after `/ship` writes `.greenloop/green`.
+
+## 7. Deleted components
+
+None. Every component passed its script/config check or was accepted by the Claude Code validator. The runtime-only items above are not deleted; they are explicitly marked unverified.
+
+## 8. Known limitations
+
+- The hook checks for a valid `PASS` record, not that the record is fresh. If code changes after the marker is written, the marker is stale until the workflow reruns.
+- The hook scans shell text heuristically. It is a guard, not a sandbox or security boundary.
+- The test-command detector only understands `package.json`. Non-Node projects must set the test command in `CLAUDE.md` themselves.
+- Live Claude Code behavior remains unverified because the CLI in this environment was not logged in.

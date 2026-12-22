@@ -25,7 +25,7 @@ A module path and its test file(s), optionally a `git diff`. If given no command
 ```
 Verdict: APPROVE | REQUEST_CHANGES
 Test command: <exact command>
-Exit code observed: <number>
+Exit code observed: <number | not run>
 Blocking issues:
 - [file:line] <problem> -> <concrete fix>
 Non-blocking suggestions:
@@ -33,3 +33,9 @@ Non-blocking suggestions:
 Production code changes in diff: none | <list>
 ```
 If there are zero blocking issues, write `Blocking issues: none`. Do not invent issues.
+
+## Failure handling
+- If you cannot find the test command or the tests, return `REQUEST_CHANGES` and state what is missing. Do not approve on assumptions.
+- If the test command cannot run, write `Exit code observed: not run` and do not give `APPROVE`.
+- If there is no `git diff` (not a git repo, or no changes), review the current test and source files and say that the diff check was not available.
+- If a reported green run does not match the exit code you observe, that is a blocking issue.

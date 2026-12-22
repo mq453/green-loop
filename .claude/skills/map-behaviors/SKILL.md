@@ -13,7 +13,7 @@ Turn one source module into a concrete, checkable behavior list. No tests are wr
 - Before `/plan` or the `write-tests` skill, when the target has no test plan.
 
 ## Input
-A single module path. If omitted, use the most recently modified source file (`git diff --name-only`).
+A single module path. If it is omitted, ask for one; do not guess from filenames.
 
 ## Steps
 1. Read the target module completely. Identify every exported function, class, or entry point.
@@ -33,3 +33,9 @@ Checklist:
 - [S] <side effect> | <how to isolate>
 Dropped (not assertable): <item or "none">
 ```
+
+## Failure handling
+- If the path is missing or unreadable, stop and ask for it.
+- If the module has no exports or no observable behavior, say so and stop. An empty checklist is a valid result.
+- If there are more than 15 items, split the module or group the list by entry point, and state which part this checklist covers.
+- If an item cannot be checked by an assertion, move it to `Dropped` with a reason. Do not pad the checklist.

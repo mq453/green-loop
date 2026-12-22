@@ -1,42 +1,62 @@
 # greenloop
 
-A small Claude Code workflow that turns one module into a passing test suite.
+A small Claude Code workflow that turns one existing module into a passing test suite.
 
 ## The problem
 
-Adding tests to an existing module is repetitive: figure out what to test, write assertions, run the suite, fix failures, and avoid claiming "done" when a test is weak or the command never ran. Doing this by hand each time is slow and easy to skip.
+Adding tests to an old module is the same loop every time: list what it should do, write assertions, run the suite, fix failures, and check you did not change production code to make a red test green. Done by hand, it is easy to skip a step or say "done" without reading the exit code.
 
-greenloop gives Claude a fixed procedure for that loop, plus a commit hook that refuses `git commit` until a green test run is recorded.
+greenloop gives Claude Code one fixed procedure for that loop, plus a `PreToolUse` hook that refuses `git commit` when no valid green run has been recorded.
 
 ## Install (3 steps)
 
-1. Copy `.claude/` and `CLAUDE.md` from this repo into the root of your project:
+Requires Claude Code, Node.js 18+, and a project with a test command.
+
+1. Copy `.claude/` and `CLAUDE.md` into the root of your project:
    ```bash
    cp -r .claude CLAUDE.md /path/to/your-project/
    ```
-2. Open `CLAUDE.md` in your project and replace `<fill in, e.g. npm test>` with your real test command.
-3. Merge the hook from `settings.hooks.json` into your project's `.claude/settings.json` (create the file if it does not exist). If you already have a `"hooks"` key, add the `PreToolUse` entry to its array rather than replacing the file. Then run `npm test` once so Claude can see a green result.
-
-Requires Node.js (for the two example scripts) and Claude Code. No account, server, or extra dependency.
+   PowerShell:
+   ```powershell
+   Copy-Item -Recurse .claude C:\path\to\your-project\
+   Copy-Item CLAUDE.md C:\path\to\your-project\
+   ```
+2. Open `CLAUDE.md` and replace `<fill in, e.g. npm test>` with your real test command. Run that command once before starting Claude Code.
+3. Add the commit guard. If your project has no `.claude/settings.json`, copy the snippet:
+   ```bash
+   cp settings.hooks.json .claude/settings.json
+   ```
+   If it already has one, merge the `hooks.PreToolUse` entry from `settings.hooks.json` into it instead of replacing the file. Details are in [docs/install.md](docs/install.md).
 
 ## Components
 
-| Name | What it does | Triggers |
+| Name | What it does | How to use |
 |---|---|---|
-| `map-behaviors` (skill) | Lists normal, boundary, and error behaviors of a module as a checklist | `/plan <file>`, or "plan tests for <file>" |
+| `map-behaviors` (skill) | Lists normal, boundary, and error behaviors as a checklist | `/plan <file>`, or "plan tests for <file>" |
 | `write-tests` (skill) | Writes tests, runs the suite, fixes failures until exit code 0 | "add tests for <file>", "make <file> green" |
 | `review-tests` (skill) | Read-only audit for weak assertions, missing edge cases, production-code changes | "review the tests", before commit |
-| `test-writer` (agent) | Executes the write-and-fix loop and records the green run | Delegated for test-writing tasks |
-| `test-reviewer` (agent) | Read-only reviewer; reports blocking issues and observed exit code | Delegated for test-review tasks |
-| `/plan` (command) | Runs `map-behaviors` on a file, stops at the checklist | `/plan <file>` |
-| `/ship` (command) | Runs map → write → review, repeats until approved, records green | `/ship <file>` |
-| `require-green` (hook) | Blocks `git commit` when `.greenloop/green` is missing | `PreToolUse` on `Bash` |
+| `test-writer` (agent) | Runs the write-and-fix loop and writes the marker | Delegate a test-writing task |
+| `test-reviewer` (agent) | Read-only reviewer; reports blocking issues and the observed exit code | Delegate a test review |
+| `/plan` (command) | Runs `map-behaviors` on a file and stops at the checklist | `/plan <file>` |
+| `/ship` (command) | map -> write -> review, repeats until approved, records green | `/ship <file>` |
+| `require-green` (hook) | Blocks `git commit` when `.greenloop/green` has no valid `PASS` record | `PreToolUse` on Bash/PowerShell |
 
 Typical use: `/plan src/price.js`, check the checklist, then `/ship src/price.js`.
 
 ## Verification
 
-Every component was run against a real small task; commands, outputs, and limits are recorded in [docs/verification.md](docs/verification.md). Items that require a Claude Code subscription to trigger automatically are listed there as a re-run checklist.
+Every component was run against a small real Node fixture; the exact commands and outputs are in [docs/verification.md](docs/verification.md). The Claude Code 2.1.355 CLI validator accepted the 3 skills, 2 agents, and 2 commands. The hook script was tested on allow and deny payloads, including compound commands. Automatic skill triggering, subagent delegation, slash-command invocation, and real hook firing inside a Claude Code session were not run because the CLI on this machine was not signed in; they are listed as a re-run checklist in the verification record.
+
+## Limits
+
+- One module and one test command per run. This is not a coverage tool.
+- The hook checks for a `PASS` record, not that the record is fresh. Re-run when the code changes.
+- The test-command detector is for Node projects. The rest of the workflow only needs a test command you can run.
+- The hook is a guard for you and your agent, not a security boundary.
+
+## Full version
+
+The full version is planned at $49 one-time. It is not built or on sale yet. Join the waitlist at <https://mq453.github.io/green-loop/> if you want it; no payment is collected now.
 
 ## License
 

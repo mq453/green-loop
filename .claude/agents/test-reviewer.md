@@ -21,7 +21,7 @@ A target module and its test file(s), or the current `git diff`. If no test comm
 ```
 Verdict: APPROVE | REQUEST_CHANGES
 Test command: <exact command>
-Exit code observed: <number>
+Exit code observed: <number | not run>
 Blocking issues:
 - [file:line] <what is wrong> -> <concrete fix>
 Non-blocking suggestions:
@@ -29,3 +29,9 @@ Non-blocking suggestions:
 Production code changes in diff: none | <list>
 ```
 If there are no blocking issues, write `Blocking issues: none` explicitly. Do not invent issues.
+
+## Failure handling
+- If tests are missing or the test command cannot be identified, return `REQUEST_CHANGES` and name what is missing.
+- If the test command cannot run, record `Exit code observed: not run` and do not approve.
+- If there is no `git diff`, review the current files and state that the diff check was not available.
+- If a reported PASS does not match the exit code you observe, report it as a blocking issue.

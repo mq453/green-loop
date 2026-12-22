@@ -4,19 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>greenloop – a Claude Code workflow for passing test suites</title>
-<!--
-  All links filled as of 2026-12-23:
-  - GitHub repo : https://github.com/mq453/green-loop
-  - preorder button : https://zyuanyi.gumroad.com/l/rrsqv?wanted=true
-  - email contact : mailto:1370839651@qq.com (no form service needed)
--->
+<meta name="description" content="greenloop is a small, open-source Claude Code workflow that turns one existing module into a passing test suite. Free v0.1; full version planned at $49 one-time.">
+<link rel="canonical" href="https://mq453.github.io/green-loop/">
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 0 20px 80px;
+    margin: 0 auto; padding: 0 20px 80px;
     font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #1a1a1a; background: #fff; max-width: 720px; margin: 0 auto;
+    color: #1a1a1a; background: #fff; max-width: 720px;
   }
   h1 { font-size: 2rem; line-height: 1.25; margin: 64px 0 12px; }
   h2 { font-size: 1.25rem; margin: 48px 0 12px; }
@@ -34,10 +30,13 @@
   }
   .btn.secondary { background: #fff; color: #1a1a1a; border: 1px solid #1a1a1a; }
   form { margin: 16px 0; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
   input[type=email] {
     padding: 11px 12px; font: inherit; border: 1px solid #bbb; border-radius: 6px;
-    width: min(320px, 100%); margin-right: 8px;
+    width: min(320px, 100%);
   }
+  .check { font-weight: 400; margin: 14px 0; }
+  .check input { margin-right: 8px; }
   .note { font-size: 0.9rem; color: #666; }
   .tag { font-size: 0.8rem; color: #666; border: 1px solid #ddd; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
   footer { margin-top: 64px; font-size: 0.9rem; color: #666; }
@@ -46,7 +45,7 @@
 <body>
 
 <h1>greenloop</h1>
-<p class="lead">A Claude Code workflow that turns one module into a passing test suite.</p>
+<p class="lead">A Claude Code workflow that turns one existing module into a passing test suite.</p>
 
 <h2>The problem</h2>
 <div class="block">
@@ -57,44 +56,71 @@
 </ul>
 </div>
 
-<h2>Free version</h2>
+<h2>Free version — v0.1</h2>
 <div class="block">
-<p>Open source under MIT. Three skills (map behaviors, write tests, review tests), two agents, two slash commands (<code>/plan</code>, <code>/ship</code>), and a commit hook that blocks <code>git commit</code> until a green test run is recorded.</p>
+<p>Open source under MIT. Three skills (map behaviors, write tests, review tests), two agents, two slash commands (<code>/plan</code>, <code>/ship</code>), and a commit hook that blocks <code>git commit</code> when no valid green-test record exists.</p>
 <p><a class="btn secondary" href="https://github.com/mq453/green-loop">Get the free version on GitHub</a></p>
-<p class="note">Every component's real commands and outputs are in <code>docs/verification.md</code> in the repo.</p>
+<p class="note">The exact commands and outputs I ran are in the repo's <a href="https://github.com/mq453/green-loop/blob/main/docs/verification.md">verification record</a>. The list of things that still need a Claude Code login is there too.</p>
 </div>
 
-<h2>Full version</h2>
+<h2>Full version — $49 one-time</h2>
 <div class="block">
-<p class="price">$49 one-time purchase</p>
-<p>Planned contents (in planning — not all built yet):</p>
+<p class="price">Planned early-bird price: $49 one-time</p>
+<p>The full version is planned, not built yet. I built the free version first and will build the paid version only if enough people actually want it.</p>
+<p>Planned contents:</p>
 <ul>
   <li>More agents, skills, and slash commands <span class="tag">planned</span></li>
   <li>1–2 command-line utility scripts <span class="tag">planned</span></li>
   <li>A project scaffold template <span class="tag">planned</span></li>
-  <li>One-click installer for Windows and macOS <span class="tag">planned</span></li>
+  <li>An installer for Windows and macOS <span class="tag">planned</span></li>
   <li>Update notes <span class="tag">planned</span></li>
 </ul>
-<p><a class="btn" href="https://zyuanyi.gumroad.com/l/rrsqv?wanted=true">Pre-order the full version</a></p>
-<p class="note">You bring your own Claude Code subscription and API key. No server, no account with us.</p>
-</div>
-
-<h2>Get in touch about the full version</h2>
-<div class="block">
-<p>Want the full version, or have a question? Send me an email and I'll get back to you.</p>
-<p><a class="btn" href="mailto:1370839651@qq.com?subject=greenloop%20full%20version">Email me about the full version</a></p>
-<p class="note">Your email goes only to me. No list, no spam.</p>
+<p>Join the pre-order list if you want the full version. No payment is collected now.</p>
+<form id="waitlist-form" action="mailto:1370839651@qq.com" method="post" enctype="text/plain">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
+  <label class="check">
+    <input id="willing" name="willing" type="checkbox" value="yes">
+    I would pay $49 one-time for the full version
+  </label>
+  <button class="btn" type="submit">Join the pre-order list</button>
+</form>
+<p class="note" id="form-note">This opens your email app with a pre-filled message. No payment is taken now. No tracking.</p>
+<p class="note">I will use your email only to tell you when the full version is ready. No newsletter, no spam. Prefer a plain email? Write to <a href="mailto:1370839651@qq.com?subject=greenloop%20pre-order">1370839651@qq.com</a>.</p>
 </div>
 
 <h2>FAQ</h2>
 <div class="block">
-<p><strong>Do I need my own API key?</strong><br>Yes. You use your own Claude Code subscription and key. This is a local workflow package; it has no server and does not proxy or bill your usage.</p>
-<p><strong>What is the update policy?</strong><br>The free version is MIT licensed and updated on GitHub. The full version plans 6 months of updates delivered by email.</p>
-<p><strong>What is the refund policy?</strong><br>Refund policy for the full version will be stated here before any payment link goes live.</p>
-<p><strong>Which platforms are supported?</strong><br>greenloop targets Claude Code. The two example scripts use Node.js; the planned full-version installer targets Windows and macOS.</p>
+<p><strong>Do I need my own API key?</strong><br>Yes. You use your own Claude Code subscription or API key. greenloop is a local workflow package; it has no server and does not proxy or bill your usage.</p>
+<p><strong>What is in the free version?</strong><br>Three skills, two subagents, two slash commands, one <code>PreToolUse</code> hook, and a <code>CLAUDE.md</code> rules template. It installs by copying files; no account is needed.</p>
+<p><strong>When will the full version ship?</strong><br>No date is promised. I will build it only if the free version gets enough real interest. I will not take payment before it exists.</p>
+<p><strong>What is the update policy?</strong><br>The free version is MIT licensed and updated on GitHub. The full version will ship with update notes; the exact update policy will be posted before any payment link goes live.</p>
+<p><strong>What is the refund policy?</strong><br>No payment is open. Before any payment link goes live, the refund policy will be posted here.</p>
+<p><strong>Which platforms are supported?</strong><br>greenloop targets Claude Code. The example scripts use Node.js; the planned full-version installer targets Windows and macOS.</p>
+<p><strong>Is this affiliated with Anthropic?</strong><br>No. Claude Code is Anthropic's product; greenloop is an independent workflow pack that runs inside it.</p>
 </div>
 
 <footer>greenloop · MIT for the free version · <a href="https://github.com/mq453/green-loop">GitHub</a></footer>
+
+<script>
+  (function () {
+    var form = document.getElementById('waitlist-form');
+    var note = document.getElementById('form-note');
+    if (!form || !note) return;
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var email = document.getElementById('email').value.trim();
+      var willing = document.getElementById('willing').checked ? 'Yes' : 'Not answered';
+      var subject = 'greenloop $49 pre-order interest';
+      var body = 'Email: ' + email + '\nWould pay $49 one-time for the full version: ' + willing + '\n';
+      window.location.href = 'mailto:1370839651@qq.com'
+        + '?subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(body);
+      note.textContent = 'Your email app should open with the message. If it did not, email 1370839651@qq.com.';
+    });
+  })();
+</script>
 
 </body>
 </html>
