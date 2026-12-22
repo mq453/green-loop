@@ -60,11 +60,57 @@ function stripQuotes(value) {
   return value.replace(/^["']|["']$/g, '');
 }
 
+// Split shell input on command separators outside quotes, so quoted text such as
+// `echo "run git add . && git commit"` is not mistaken for a commit.
+function splitSegments(input) {
+  const segments = [];
+  let current = '';
+  let quote = null;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) {
+      current += ch;
+      if (ch === quote && input[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === ';' || ch === '\n' || ch === '\r') {
+      segments.push(current);
+      current = '';
+      continue;
+    }
+    if (ch === '&' && input[i + 1] === '&') {
+      segments.push(current);
+      current = '';
+      i++;
+      continue;
+    }
+    if (ch === '|' && input[i + 1] === '|') {
+      segments.push(current);
+      current = '';
+      i++;
+      continue;
+    }
+    if (ch === '|') {
+      segments.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  segments.push(current);
+  return segments;
+}
+
 // True when any shell segment contains `git ... commit`, including `cd repo && git commit`
 // and shell wrappers such as `bash -c "git commit"`. This is a guard, not a shell parser.
 function isGitCommit(input, depth = 0) {
   if (depth > 4) return false;
-  const segments = input.split(/\r?\n|&&|\|\||[;|]/);
+  const segments = splitSegments(input);
   for (const raw of segments) {
     const segment = raw.trim();
     if (!segment) continue;

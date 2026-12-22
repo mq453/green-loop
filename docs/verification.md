@@ -143,7 +143,7 @@ args=["${CLAUDE_PROJECT_DIR}/.claude/hooks/require-green.mjs"]
 exit=0
 ```
 
-- Payload test: the script was run with JSON on stdin and `CLAUDE_PROJECT_DIR` set to a temporary project. 16 cases passed:
+- Payload test: the script was run with JSON on stdin and `CLAUDE_PROJECT_DIR` set to a temporary project. 25 cases passed:
 
 | # | `tool_input.command` | `.greenloop/green` | Exit | Expected |
 |---|---|---|---|---|
@@ -154,15 +154,24 @@ exit=0
 | 5 | `FOO=1 git commit -m "x"` | missing | 2 | block |
 | 6 | `sudo git commit -m "x"` | missing | 2 | block |
 | 7 | `bash -c "git commit -m x"` | missing | 2 | block |
-| 8 | `npm test` | missing | 0 | allow |
-| 9 | `git status` | missing | 0 | allow |
-| 10 | `echo "git commit"` | missing | 0 | allow |
-| 11 | `git commit-tree HEAD^{tree}` | missing | 0 | allow |
-| 12 | `git -c core.editor=true commit -m "x"` | missing | 2 | block |
-| 13 | `git --no-pager commit -m "x"` | missing | 2 | block |
-| 14 | `git commit -m "x"` | valid `PASS` line | 0 | allow |
-| 15 | `git commit -m "x"` | file with `green` | 2 | block |
-| 16 | `git commit -m "x"` | empty file | 2 | block |
+| 8 | `bash -c "cd repo && git commit"` | missing | 2 | block |
+| 9 | `powershell -Command "git commit -m x"` | missing | 2 | block |
+| 10 | `cmd /c "git commit"` | missing | 2 | block |
+| 11 | `git --git-dir=.git commit -m "x"` | missing | 2 | block |
+| 12 | `npm test` | missing | 0 | allow |
+| 13 | `git status` | missing | 0 | allow |
+| 14 | `echo "git commit"` | missing | 0 | allow |
+| 15 | `echo "a \| git commit"` | missing | 0 | allow |
+| 16 | `echo "git add . && git commit"` | missing | 0 | allow |
+| 17 | `git tag -m "x \| git commit" HEAD` | missing | 0 | allow |
+| 18 | `echo "foo" \| git commit` | missing | 2 | block |
+| 19 | `git commit -m "a \| b"` | missing | 2 | block |
+| 20 | `git commit-tree HEAD^{tree}` | missing | 0 | allow |
+| 21 | `git -c core.editor=true commit -m "x"` | missing | 2 | block |
+| 22 | `git --no-pager commit -m "x"` | missing | 2 | block |
+| 23 | `git commit -m "x"` | valid `PASS` line | 0 | allow |
+| 24 | `git commit -m "x"` | file with `green` | 2 | block |
+| 25 | `git commit -m "x"` | empty file | 2 | block |
 
 - Key deny output for case 1:
 
@@ -171,14 +180,14 @@ exit=0
 exit=2
 ```
 
-- Key deny output for case 15:
+- Key deny output for an invalid marker (case 24):
 
 ```
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"greenloop: .greenloop/green exists but does not contain a valid PASS record. Rerun /ship <file> and commit after the marker is rewritten."}}
 exit=2
 ```
 
-- Conclusion: the allow/deny branches work, including compound commands and invalid markers. The hook config is accepted by the Claude Code validator. Whether Claude Code fires the hook in a live session is on the re-run checklist.
+- Conclusion: the allow/deny branches work, including compound commands, shell wrappers, quote-aware separator handling, and invalid markers. The hook config is accepted by the Claude Code validator. Whether Claude Code fires the hook in a live session is on the re-run checklist.
 
 ### `CLAUDE.md` (template)
 
