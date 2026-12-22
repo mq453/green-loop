@@ -182,7 +182,7 @@ exit=2
 
 ### `CLAUDE.md` (template)
 
-- Command: `node`/`Get-Content` structural check; the file has 6 rules, under the 200-line memory guideline.
+- Command: `node`/`Get-Content` structural check; the file is 17 lines with 5 workflow rules, under the 200-line memory guideline.
 - Conclusion: concrete rules with a fill-in test command. Rules loaded at session start are on the re-run checklist.
 
 ## 4. Claude Code CLI component validation
