@@ -56,7 +56,7 @@ Every component was run against a small real Node fixture; the exact commands an
 
 ## Full version
 
-The full version is planned at $49 one-time. It is not built or on sale yet. Join the waitlist at <https://mq453.github.io/green-loop/> if you want it; no payment is collected now.
+greenloop Full v1.0.0 is available at $49 one-time. It adds 4 skills, 4 subagents, 4 slash commands, an installer, a preflight check, and a Node starter project. See the landing page for the current contents and checkout: <https://mq453.github.io/green-loop/>.
 
 ## License
 

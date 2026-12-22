@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>greenloop – a Claude Code workflow for passing test suites</title>
-<meta name="description" content="greenloop is a small, open-source Claude Code workflow that turns one existing module into a passing test suite. Free v0.1; full version planned at $49 one-time.">
+<meta name="description" content="greenloop is a Claude Code workflow that turns one existing module into a passing test suite. Free v0.1 (MIT) and greenloop Full v1.0.0, $49 one-time.">
 <link rel="canonical" href="https://mq453.github.io/green-loop/">
 <style>
   :root { color-scheme: light; }
@@ -38,7 +38,6 @@
   .check { font-weight: 400; margin: 14px 0; }
   .check input { margin-right: 8px; }
   .note { font-size: 0.9rem; color: #666; }
-  .tag { font-size: 0.8rem; color: #666; border: 1px solid #ddd; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
   footer { margin-top: 64px; font-size: 0.9rem; color: #666; }
 </style>
 </head>
@@ -60,47 +59,55 @@
 <div class="block">
 <p>Open source under MIT. Three skills (map behaviors, write tests, review tests), two agents, two slash commands (<code>/plan</code>, <code>/ship</code>), and a commit hook that blocks <code>git commit</code> when no valid green-test record exists.</p>
 <p><a class="btn secondary" href="https://github.com/mq453/green-loop">Get the free version on GitHub</a></p>
-<p class="note">The exact commands and outputs I ran are in the repo's <a href="https://github.com/mq453/green-loop/blob/main/docs/verification.md">verification record</a>. The list of things that still need a Claude Code login is there too.</p>
+<p class="note">The exact commands and outputs for the free version are in the repo's <a href="https://github.com/mq453/green-loop/blob/main/docs/verification.md">verification record</a>.</p>
 </div>
 
 <h2>Full version — $49 one-time</h2>
 <div class="block">
-<p class="price">Planned early-bird price: $49 one-time</p>
-<p>The full version is planned, not built yet. I built the free version first and will build the paid version only if enough people actually want it.</p>
-<p>Planned contents:</p>
+<p class="price">$49 one-time. No subscription.</p>
+<p>greenloop Full v1.0.0 is available. It includes the free v0.1 workflow plus:</p>
 <ul>
-  <li>More agents, skills, and slash commands <span class="tag">planned</span></li>
-  <li>1–2 command-line utility scripts <span class="tag">planned</span></li>
-  <li>A project scaffold template <span class="tag">planned</span></li>
-  <li>An installer for Windows and macOS <span class="tag">planned</span></li>
-  <li>Update notes <span class="tag">planned</span></li>
+  <li>4 more skills: <code>diagnose-failure</code>, <code>cover-gaps</code>, <code>write-regression</code>, <code>refactor-tests</code></li>
+  <li>4 more subagents and 4 more slash commands</li>
+  <li>An installer for Windows, macOS, and Linux</li>
+  <li>Safe hook merging and a read-only preflight check</li>
+  <li>A Node starter project and the package's verification record</li>
 </ul>
-<p>Join the pre-order list if you want the full version. No payment is collected now.</p>
+<p><a class="btn" href="https://zyuanyi.gumroad.com/l/rrsqv">Buy the full version — $49</a></p>
+<p class="note">No server, no account with me, no DRM. You use your own Claude Code subscription or API key. Node.js 18+ is required for the hook, installer, and tools.</p>
+<p class="note">14-day money-back guarantee. The package includes a verification record with exactly what was run and what still needs a live Claude Code session.</p>
+</div>
+
+<h2>Questions or updates</h2>
+<div class="block">
+<p>Not ready to buy, or want to ask something first? Send me an email.</p>
 <form id="waitlist-form" action="mailto:1370839651@qq.com" method="post" enctype="text/plain">
   <label for="email">Email</label>
   <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
   <label class="check">
-    <input id="willing" name="willing" type="checkbox" value="yes">
-    I would pay $49 one-time for the full version
+    <input id="updates" name="updates" type="checkbox" value="yes">
+    Send me updates about greenloop
   </label>
-  <button class="btn" type="submit">Join the pre-order list</button>
+  <button class="btn" type="submit">Send an email</button>
 </form>
-<p class="note" id="form-note">This opens your email app with a pre-filled message. No payment is taken now. No tracking.</p>
-<p class="note">I will use your email only to tell you when the full version is ready. No newsletter, no spam. Prefer a plain email? Write to <a href="mailto:1370839651@qq.com?subject=greenloop%20pre-order">1370839651@qq.com</a>.</p>
+<p class="note" id="form-note">This opens your email app with a pre-filled message. No payment is taken here. No tracking.</p>
+<p class="note">I will use your email only to reply or to send greenloop updates. No newsletter, no spam. Prefer a plain email? Write to <a href="mailto:1370839651@qq.com?subject=greenloop">1370839651@qq.com</a>.</p>
 </div>
 
 <h2>FAQ</h2>
 <div class="block">
 <p><strong>Do I need my own API key?</strong><br>Yes. You use your own Claude Code subscription or API key. greenloop is a local workflow package; it has no server and does not proxy or bill your usage.</p>
 <p><strong>What is in the free version?</strong><br>Three skills, two subagents, two slash commands, one <code>PreToolUse</code> hook, and a <code>CLAUDE.md</code> rules template. It installs by copying files; no account is needed.</p>
-<p><strong>When will the full version ship?</strong><br>No date is promised. I will build it only if the free version gets enough real interest. I will not take payment before it exists.</p>
-<p><strong>What is the update policy?</strong><br>The free version is MIT licensed and updated on GitHub. The full version will ship with update notes; the exact update policy will be posted before any payment link goes live.</p>
-<p><strong>What is the refund policy?</strong><br>No payment is open. Before any payment link goes live, the refund policy will be posted here.</p>
-<p><strong>Which platforms are supported?</strong><br>greenloop targets Claude Code. The example scripts use Node.js; the planned full-version installer targets Windows and macOS.</p>
+<p><strong>What is in the full version?</strong><br>Seven skills, six subagents, six slash commands, the hook, an installer, safe hook merging, a preflight check, a Node starter project, and the package's verification record.</p>
+<p><strong>Is the full version available now?</strong><br>Yes. v1.0.0 is built and the checkout is on Gumroad. The free v0.1 remains MIT on GitHub.</p>
+<p><strong>What is the update policy?</strong><br>The free version is MIT licensed and updated on GitHub. greenloop Full v1.x updates are free through the same purchase channel. Update notes are in the package changelog.</p>
+<p><strong>What is the refund policy?</strong><br>14-day money-back guarantee. Email me with your receipt.</p>
+<p><strong>Which platforms are supported?</strong><br>greenloop targets Claude Code. The installer has Windows, macOS, and Linux wrappers. Node.js 18+ is required for the hook, installer, and tools.</p>
 <p><strong>Is this affiliated with Anthropic?</strong><br>No. Claude Code is Anthropic's product; greenloop is an independent workflow pack that runs inside it.</p>
+<p><strong>Does it work with Cursor or Codex?</strong><br>v1.0 targets Claude Code's component formats. It is not a cross-agent package.</p>
 </div>
 
-<footer>greenloop · MIT for the free version · <a href="https://github.com/mq453/green-loop">GitHub</a></footer>
+<footer>greenloop · Free v0.1 under MIT · <a href="https://github.com/mq453/green-loop">GitHub</a></footer>
 
 <script>
   (function () {
@@ -111,9 +118,9 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var email = document.getElementById('email').value.trim();
-      var willing = document.getElementById('willing').checked ? 'Yes' : 'Not answered';
-      var subject = 'greenloop $49 pre-order interest';
-      var body = 'Email: ' + email + '\nWould pay $49 one-time for the full version: ' + willing + '\n';
+      var updates = document.getElementById('updates').checked ? 'Yes' : 'Not answered';
+      var subject = 'greenloop question / update list';
+      var body = 'Email: ' + email + '\nSend greenloop updates: ' + updates + '\n';
       window.location.href = 'mailto:1370839651@qq.com'
         + '?subject=' + encodeURIComponent(subject)
         + '&body=' + encodeURIComponent(body);
