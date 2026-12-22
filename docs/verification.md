@@ -191,7 +191,7 @@ exit=2
 
 ### `CLAUDE.md` (template)
 
-- Command: `node`/`Get-Content` structural check; the file is 17 lines with 5 workflow rules, under the 200-line memory guideline.
+- Command: `node`/`Get-Content` structural check; the file is 18 lines with 5 workflow rules, under the 200-line memory guideline.
 - Conclusion: concrete rules with a fill-in test command. Rules loaded at session start are on the re-run checklist.
 
 ## 4. Claude Code CLI component validation
@@ -261,7 +261,7 @@ None. Every component passed its script/config check or was accepted by the Clau
 
 ## 8. Known limitations
 
-- The hook checks for a valid `PASS` record, not that the record is fresh. If code changes after the marker is written, the marker is stale until the workflow reruns.
+- The hook checks for a valid `PASS` record, not that the record is fresh. If code changes after the marker is written, the marker is stale until the workflow reruns. Keep `.greenloop/` in `.gitignore`; a committed marker would be inherited by clones.
 - The hook scans shell text heuristically. It is a guard, not a sandbox or security boundary.
 - The test-command detector only understands `package.json`. Non-Node projects must set the test command in `CLAUDE.md` themselves.
 - Live Claude Code behavior remains unverified because the CLI in this environment was not logged in.

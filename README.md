@@ -50,7 +50,7 @@ Every component was run against a small real Node fixture; the exact commands an
 ## Limits
 
 - One module and one test command per run. This is not a coverage tool.
-- The hook checks for a `PASS` record, not that the record is fresh. Re-run when the code changes.
+- The hook checks for a `PASS` record, not that the record is fresh. Re-run when the code changes. The record is local state; add `.greenloop/` to `.gitignore` so a stale marker is not committed.
 - The test-command detector is for Node projects. The rest of the workflow only needs a test command you can run.
 - The hook is a guard for you and your agent, not a security boundary.
 

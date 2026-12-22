@@ -45,6 +45,8 @@ In the target project's `CLAUDE.md`, replace:
 
 with the command that actually runs the project's tests. Run it once in a terminal and confirm it exits 0.
 
+If the target project is a git repository, add `.greenloop/` to its `.gitignore`. The green marker is local state; committing it would let a fresh clone commit without running tests.
+
 ## 3. Add the commit guard
 
 The guard is a `PreToolUse` hook that runs `require-green.mjs` before Bash or PowerShell tool calls. Committing is denied unless `.greenloop/green` contains a line starting with `PASS` and an ISO date.

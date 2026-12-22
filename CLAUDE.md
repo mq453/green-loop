@@ -15,3 +15,4 @@ Copy this file to the root of your project and fill in the test command.
 ## Conventions
 - Keep tests next to the module they cover, or in the project's existing test directory.
 - One behavior per test; name the test after the behavior, not the implementation.
+- Add `.greenloop/` to `.gitignore`; the green record is local state, not source.
