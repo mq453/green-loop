@@ -4,9 +4,9 @@ A small Claude Code workflow that turns one existing module into a passing test 
 
 ## The problem
 
-Adding tests to an old module is the same loop every time: list what it should do, write assertions, run the suite, fix failures, and check you did not change production code to make a red test green. Done by hand, it is easy to skip a step or say "done" without reading the exit code.
+Adding tests to an old module is the same loop every time: list what it should do, write assertions, run the suite, fix failures, and check you did not change production code to make a red test green. By hand, it is easy to skip a step.
 
-greenloop gives Claude Code one fixed procedure for that loop, plus a `PreToolUse` hook that refuses `git commit` when no valid green run has been recorded.
+greenloop gives Claude Code a fixed procedure for that loop and a `PreToolUse` hook that refuses `git commit` without a valid green run.
 
 ## Install (3 steps)
 
@@ -45,7 +45,7 @@ Typical use: `/plan src/price.js`, check the checklist, then `/ship src/price.js
 
 ## Verification
 
-Every component was run against a small real Node fixture; the exact commands and outputs are in [docs/verification.md](docs/verification.md). The Claude Code 2.1.355 validator accepted the 3 skills, 2 agents, and 2 commands. The hook was tested on 25 payloads. A local mock Anthropic Messages API was used to run the Claude Code CLI: the components loaded, `/plan` and `/ship` expanded, `/map-behaviors` loaded, a `test-writer` delegation worked, and the hook denied and allowed scripted Bash commits. The mock is not Claude; the remaining real-model behaviors are listed in the verification record.
+Every component was run against a real Node fixture; exact commands and outputs are in [docs/verification.md](docs/verification.md). Claude Code 2.1.355 accepted the 3 skills, 2 agents, and 2 commands; the hook passed 25 payloads. A local mock model (not Claude) verified CLI loading, command expansion, skill invocation, subagent delegation, and hook deny/allow. Real-model checks are listed in the record.
 
 ## Limits
 
